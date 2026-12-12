@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import type { Question, QuestionSet } from "../data/defaultQuestions";
-import { Eye, EyeOff, Edit3, Trash2, Check, X, Save } from "lucide-react";
+import { formatAnswerContent } from "../utils/formatAnswer";
+import { Eye, EyeOff, Edit3, Trash2, Check, X, Save, Maximize2 } from "lucide-react";
 
 interface QuestionCardProps {
   question: Question;
@@ -9,6 +10,7 @@ interface QuestionCardProps {
   onToggleRevised: (id: string) => void;
   onUpdate: (id: string, text: string, answer: string, setId?: string) => void;
   onDelete: (id: string) => void;
+  onViewDetails: (id: string) => void;
 }
 
 export const QuestionCard: React.FC<QuestionCardProps> = ({
@@ -18,6 +20,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   onToggleRevised,
   onUpdate,
   onDelete,
+  onViewDetails,
 }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [showAnswer, setShowAnswer] = useState(false);
@@ -81,61 +84,6 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
     } else if (e.key === "Escape") {
       handleCancel();
     }
-  };
-
-  // Custom Formatter for Code and formatting in Answers
-  const formatAnswerContent = (text: string) => {
-    if (!text.trim()) {
-      return (
-        <p className="text-slate-400 dark:text-slate-500 italic text-sm py-2">
-          No answer added yet. Click the edit icon to add your notes, explanation, or code snippets.
-        </p>
-      );
-    }
-
-    const parts = text.split(/(```[\s\S]*?```)/g);
-    return parts.map((part, index) => {
-      // Check if this part is a block of code
-      if (part.startsWith("```") && part.endsWith("```")) {
-        const match = part.match(/```(\w*)\n([\s\S]*?)```/);
-        const language = match ? match[1] : "";
-        const code = match ? match[2] : part.slice(3, -3);
-        
-        return (
-          <div key={index} className="my-3 font-mono text-sm bg-slate-900 text-slate-100 rounded-xl p-4 overflow-x-auto border border-slate-800 dark:border-slate-900 relative group max-w-full">
-            {language && (
-              <span className="absolute top-2 right-2 text-[10px] text-slate-500 tracking-wider uppercase font-bold select-none bg-slate-800/80 px-1.5 py-0.5 rounded border border-slate-700">
-                {language}
-              </span>
-            )}
-            <pre className="whitespace-pre overflow-x-auto leading-relaxed">{code.trim()}</pre>
-          </div>
-        );
-      } else {
-        // Handle inline code `code`
-        const subParts = part.split(/(`[^`\n]+`)/g);
-        return (
-          <span key={index} className="leading-relaxed whitespace-pre-wrap text-slate-700 dark:text-slate-300">
-            {subParts.map((subPart, subIndex) => {
-              if (subPart.startsWith("`") && subPart.endsWith("`")) {
-                return (
-                  <code key={subIndex} className="px-1.5 py-0.5 mx-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-rose-600 dark:text-rose-400 font-mono text-xs border border-slate-200 dark:border-slate-700 font-semibold">
-                    {subPart.slice(1, -1)}
-                  </code>
-                );
-              }
-              // Normal text: handle newlines properly
-              return subPart.split("\n").map((line, lineIdx, array) => (
-                <span key={lineIdx}>
-                  {line}
-                  {lineIdx < array.length - 1 && <br />}
-                </span>
-              ));
-            })}
-          </span>
-        );
-      }
-    });
   };
 
   const activeSetName = sets.find((s) => s.id === question.setId)?.name || "General";
@@ -298,27 +246,37 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
 
           {/* Reveal toggle button & Answer Content block */}
           <div className="pl-9 sm:pl-10 mt-1">
-            <button
-              onClick={() => setShowAnswer(!showAnswer)}
-              className={`flex items-center gap-1.5 text-xs font-semibold py-1 px-2.5 rounded-lg transition cursor-pointer
-                ${showAnswer
-                  ? "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
-                  : "bg-accent-50 dark:bg-accent-950/40 text-accent-700 dark:text-accent-400 hover:bg-accent-100 dark:hover:bg-accent-950/70"
-                }
-              `}
-            >
-              {showAnswer ? (
-                <>
-                  <EyeOff className="w-3.5 h-3.5" />
-                  Hide Answer
-                </>
-              ) : (
-                <>
-                  <Eye className="w-3.5 h-3.5" />
-                  Reveal Answer
-                </>
-              )}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={() => setShowAnswer(!showAnswer)}
+                className={`flex items-center gap-1.5 text-xs font-semibold py-1 px-2.5 rounded-lg transition cursor-pointer
+                  ${showAnswer
+                    ? "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
+                    : "bg-accent-50 dark:bg-accent-950/40 text-accent-700 dark:text-accent-400 hover:bg-accent-100 dark:hover:bg-accent-950/70"
+                  }
+                `}
+              >
+                {showAnswer ? (
+                  <>
+                    <EyeOff className="w-3.5 h-3.5" />
+                    Hide Answer
+                  </>
+                ) : (
+                  <>
+                    <Eye className="w-3.5 h-3.5" />
+                    Reveal Answer
+                  </>
+                )}
+              </button>
+
+              <button
+                onClick={() => onViewDetails(question.id)}
+                className="flex items-center gap-1.5 text-xs font-semibold py-1 px-2.5 rounded-lg transition cursor-pointer bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-400 hover:bg-brand-100 dark:hover:bg-brand-950/70"
+              >
+                <Maximize2 className="w-3.5 h-3.5" />
+                View Full Details
+              </button>
+            </div>
 
             {/* Answer Display */}
             {showAnswer && (

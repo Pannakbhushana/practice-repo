@@ -2,6 +2,7 @@ import { useState } from "react";
 import { usePrepStore } from "./hooks/usePrepStore";
 import { StatsPanel } from "./components/StatsPanel";
 import { QuestionCard } from "./components/QuestionCard";
+import { QuestionDetailsPage } from "./components/QuestionDetailsPage";
 import { AddQuestionModal } from "./components/AddQuestionModal";
 import { AddSetModal } from "./components/AddSetModal";
 import { BackupModal } from "./components/BackupModal";
@@ -35,6 +36,9 @@ function App() {
   const [isAddQuestionOpen, setIsAddQuestionOpen] = useState(false);
   const [isAddSetOpen, setIsAddSetOpen] = useState(false);
   const [isBackupOpen, setIsBackupOpen] = useState(false);
+
+  // Selected question for full details page
+  const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
 
   const activeSet = store.sets.find((s) => s.id === store.activeSetId);
   const activeSetName = store.activeSetId === "all" ? "All Topics" : activeSet?.name || "Topic";
@@ -161,6 +165,7 @@ function App() {
           <button
             onClick={() => {
               store.setActiveSetId("all");
+              setSelectedQuestionId(null);
               setIsSidebarOpen(false);
             }}
             className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left transition duration-200 cursor-pointer
@@ -191,6 +196,7 @@ function App() {
                 key={set.id}
                 onClick={() => {
                   store.setActiveSetId(set.id);
+                  setSelectedQuestionId(null);
                   setIsSidebarOpen(false);
                 }}
                 className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left transition duration-200 group/item cursor-pointer
@@ -339,7 +345,43 @@ function App() {
 
         {/* Dashboard Main Content Scroll Container */}
         <div className="flex-1 p-4 sm:p-6 max-w-5xl w-full mx-auto">
-          
+          {(() => {
+            const selectedQuestion = selectedQuestionId
+              ? store.questions.find((q) => q.id === selectedQuestionId)
+              : undefined;
+
+            if (selectedQuestion) {
+              const navList =
+                store.filteredQuestions.some((q) => q.id === selectedQuestion.id)
+                  ? store.filteredQuestions
+                  : store.questions;
+              const navIndex = navList.findIndex((q) => q.id === selectedQuestion.id);
+              const serialNumber =
+                store.questions.findIndex((q) => q.id === selectedQuestion.id) + 1;
+
+              return (
+                <QuestionDetailsPage
+                  question={selectedQuestion}
+                  serialNumber={serialNumber}
+                  sets={store.sets}
+                  onBack={() => setSelectedQuestionId(null)}
+                  onToggleRevised={store.toggleQuestionRevised}
+                  hasPrev={navIndex > 0}
+                  hasNext={navIndex >= 0 && navIndex < navList.length - 1}
+                  onPrev={() => {
+                    if (navIndex > 0) setSelectedQuestionId(navList[navIndex - 1].id);
+                  }}
+                  onNext={() => {
+                    if (navIndex >= 0 && navIndex < navList.length - 1) {
+                      setSelectedQuestionId(navList[navIndex + 1].id);
+                    }
+                  }}
+                />
+              );
+            }
+
+            return (
+              <>
           {/* Stats Dashboard */}
           <StatsPanel 
             total={totalInSet}
@@ -454,6 +496,7 @@ function App() {
                     onToggleRevised={store.toggleQuestionRevised}
                     onUpdate={store.updateQuestion}
                     onDelete={store.deleteQuestion}
+                    onViewDetails={(id) => setSelectedQuestionId(id)}
                   />
                 );
               })
@@ -541,6 +584,9 @@ function App() {
               </div>
             )}
           </div>
+              </>
+            );
+          })()}
         </div>
       </main>
 

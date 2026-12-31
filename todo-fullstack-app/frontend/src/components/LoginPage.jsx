@@ -1,5 +1,5 @@
-
 import "./Auth.css";
+import { Link } from "react-router-dom";
 
 const LoginPage = () => {
     return (
@@ -46,7 +46,8 @@ const LoginPage = () => {
                 </div>
 
                 <p className="auth-switch">
-                    Don't have an account? <a href="#">Create account</a>
+                    Don't have an account?{" "}
+                    <Link to="/signup">Create account</Link>
                 </p>
             </div>
 

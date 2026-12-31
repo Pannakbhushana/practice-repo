@@ -1,5 +1,4 @@
-
-import "./Auth.css";
+import "../styles/Auth.css";
 import { Link } from "react-router-dom";
 
 const SignupPage = () => {

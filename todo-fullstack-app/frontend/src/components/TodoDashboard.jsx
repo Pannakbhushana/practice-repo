@@ -1,161 +1,180 @@
-import "../App.css";
+
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import "../styles/TodoDashboard.css";
 
 const TodoDashboard = () => {
-    const todos = [
+
+    const [todos, setTodos] = useState([
         {
             id: 1,
             title: "Complete React fundamentals",
-            completed: true,
-            category: "Learning"
+            isComplete: true
         },
         {
             id: 2,
             title: "Build Express CRUD APIs",
-            completed: false,
-            category: "Development"
+            isComplete: false
         },
         {
             id: 3,
             title: "Connect MongoDB with Mongoose",
-            completed: false,
-            category: "Development"
+            isComplete: false
         },
         {
             id: 4,
             title: "Prepare for technical demo",
-            completed: false,
-            category: "Personal"
+            isComplete: false
         }
-    ];
+    ]);
+
+    const [editingId, setEditingId] = useState(null);
+    const [editTitle, setEditTitle] = useState("");
+
+    const handleEdit = (todo) => {
+        setEditingId(todo.id);
+        setEditTitle(todo.title);
+    };
+
+    const handleSave = (id) => {
+        if (!editTitle.trim()) return;
+
+        setTodos((prevTodos) =>
+            prevTodos.map((todo) =>
+                todo.id === id
+                    ? { ...todo, title: editTitle.trim() }
+                    : todo
+            )
+        );
+
+        setEditingId(null);
+        setEditTitle("");
+    };
+
+    const handleCancel = () => {
+        setEditingId(null);
+        setEditTitle("");
+    };
 
     return (
-        <div className="dashboard-page">
-            <aside className="sidebar">
-                <div className="dashboard-brand">
-                    <span className="brand-icon">✓</span>
-                    <h2>TaskFlow</h2>
+        <div className="todo-page">
+
+            <header className="todo-header">
+                <h2>TaskFlow</h2>
+
+                <Link to="/login" className="logout-link">
+                    Logout
+                </Link>
+            </header>
+
+            <main className="todo-container">
+
+                <div className="todo-heading">
+                    <h1>My Todos</h1>
+                    <p>Keep track of your daily tasks.</p>
                 </div>
 
-                <div className="sidebar-section">
-                    <p className="sidebar-label">MENU</p>
+                <div className="todo-input-box">
+                    <input
+                        type="text"
+                        placeholder="Add a new task..."
+                    />
 
-                    <div className="sidebar-link active">
-                        <span>▦</span> All Tasks
-                    </div>
-
-                    <div className="sidebar-link">
-                        <span>◷</span> Today
-                    </div>
-
-                    <div className="sidebar-link">
-                        <span>✓</span> Completed
-                    </div>
+                    <button className="primary-btn">
+                        + Add
+                    </button>
                 </div>
 
-                <div className="sidebar-bottom">
-                    <div className="user-profile">
-                        <div className="avatar">R</div>
-                        <div>
-                            <strong>Rahul Mishra</strong>
-                            <small>Personal account</small>
-                        </div>
-                    </div>
+                <div className="todo-filters">
+                    <button className="filter active">All</button>
+                    <button className="filter">Pending</button>
+                    <button className="filter">Completed</button>
                 </div>
-            </aside>
 
-            <main className="dashboard-main">
-                <header className="dashboard-header">
-                    <div>
-                        <h1>My Tasks</h1>
-                        <p>Manage your tasks and stay productive.</p>
-                    </div>
+                <div className="todo-list">
 
-                    <div className="header-date">
-                        My Workspace
-                    </div>
-                </header>
+                    {todos.map((todo) => (
+                        <div className="todo-item" key={todo.id}>
 
-                <section className="task-summary">
-                    <div className="summary-card">
-                        <span>Total Tasks</span>
-                        <h2>4</h2>
-                    </div>
+                            <div className="todo-info">
 
-                    <div className="summary-card">
-                        <span>Completed</span>
-                        <h2>1</h2>
-                    </div>
+                                <input
+                                    type="checkbox"
+                                    checked={todo.isComplete}
+                                    readOnly
+                                />
 
-                    <div className="summary-card">
-                        <span>Pending</span>
-                        <h2>3</h2>
-                    </div>
-                </section>
-
-                <section className="todo-section">
-                    <div className="todo-section-header">
-                        <div>
-                            <h2>My Todo List</h2>
-                            <p>Your tasks for a productive day.</p>
-                        </div>
-
-                        <button className="primary-btn add-btn">
-                            + Add Task
-                        </button>
-                    </div>
-
-                    <div className="todo-input-box">
-                        <input
-                            type="text"
-                            placeholder="What needs to be done?"
-                        />
-                        <button className="primary-btn">
-                            Add Todo
-                        </button>
-                    </div>
-
-                    <div className="todo-filters">
-                        <span className="filter active">All Tasks</span>
-                        <span className="filter">Pending</span>
-                        <span className="filter">Completed</span>
-                    </div>
-
-                    <div className="todo-list">
-                        {todos.map((todo) => (
-                            <div className="todo-item" key={todo.id}>
-                                <div className="todo-info">
+                                {editingId === todo.id ? (
                                     <input
-                                        type="checkbox"
-                                        defaultChecked={todo.completed}
+                                        type="text"
+                                        className="edit-todo-input"
+                                        value={editTitle}
+                                        onChange={(e) =>
+                                            setEditTitle(e.target.value)
+                                        }
+                                        autoFocus
                                     />
+                                ) : (
+                                    <span className={
+                                        todo.isComplete ? "completed" : ""
+                                    }>
+                                        {todo.title}
+                                    </span>
+                                )}
 
-                                    <div>
-                                        <h3 className={
-                                            todo.completed ? "completed" : ""
-                                        }>
-                                            {todo.title}
-                                        </h3>
-                                        <span className="todo-category">
-                                            {todo.category}
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <div className="todo-actions">
-                                    <button className="icon-btn" aria-label="Edit todo">
-                                        ✎
-                                    </button>
-                                    <button className="icon-btn delete-btn" aria-label="Delete todo">
-                                        🗑
-                                    </button>
-                                </div>
                             </div>
-                        ))}
-                    </div>
-                </section>
+
+                            <div className="todo-actions">
+
+                                {editingId === todo.id ? (
+                                    <>
+                                        <button
+                                            className="save-btn"
+                                            onClick={() => handleSave(todo.id)}
+                                        >
+                                            Save
+                                        </button>
+
+                                        <button
+                                            className="cancel-btn"
+                                            onClick={handleCancel}
+                                        >
+                                            Cancel
+                                        </button>
+                                    </>
+                                ) : (
+                                    <>
+                                        <button
+                                            className="icon-btn"
+                                            aria-label="Edit todo"
+                                            onClick={() => handleEdit(todo)}
+                                        >
+                                            ✎
+                                        </button>
+
+                                        <button
+                                            className="icon-btn delete-btn"
+                                            aria-label="Delete todo"
+                                        >
+                                            🗑
+                                        </button>
+                                    </>
+                                )}
+
+                            </div>
+
+                        </div>
+                    ))}
+
+                </div>
+
+                <p className="todo-footer">
+                    You have {todos.length} tasks in your list.
+                </p>
+
             </main>
         </div>
     );
-}
+};
 
 export default TodoDashboard;
